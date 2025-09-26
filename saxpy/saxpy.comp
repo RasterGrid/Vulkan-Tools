@@ -1,0 +1,14 @@
+#version 450 core
+
+layout( push_constant )                 uniform pc   { float a; };
+layout( set = 0, binding = 0 ) readonly buffer buf_x { float x[]; };
+layout( set = 0, binding = 1 )          buffer buf_y { float y[]; };
+
+layout (local_size_x = 256, local_size_y = 1, local_size_z = 1) in;
+
+void main()
+{
+	uint gid = gl_GlobalInvocationID.x;
+
+	y[gid] = a * x[gid] + y[gid];
+}

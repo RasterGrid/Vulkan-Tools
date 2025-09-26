@@ -835,9 +835,12 @@ void Demo::create_device() {
             vk::DeviceQueueCreateInfo().setQueueFamilyIndex(present_queue_family_index).setQueuePriorities(priorities));
     }
 
-    auto const protected_memory_features = vk::PhysicalDeviceProtectedMemoryFeatures().setProtectedMemory(protected_output);
+    auto pipeline_props_feature = vk::PhysicalDevicePipelinePropertiesFeaturesEXT().setPipelinePropertiesIdentifier(VK_TRUE);
+    auto protected_memory_features = vk::PhysicalDeviceProtectedMemoryFeatures()
+                                            .setPNext(&pipeline_props_feature)
+                                            .setProtectedMemory(protected_output);
     auto deviceInfo = vk::DeviceCreateInfo()
-                          .setPNext(protected_output ? &protected_memory_features : nullptr)
+                          .setPNext(protected_output ? (void*)&protected_memory_features : (void*)&pipeline_props_feature)
                           .setQueueCreateInfos(queues)
                           .setPEnabledExtensionNames(enabled_device_extensions);
     auto device_return = gpu.createDevice(deviceInfo);

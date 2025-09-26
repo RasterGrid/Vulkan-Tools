@@ -38,6 +38,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 option(BUILD_CUBE "Build cube" ON)
+option(BUILD_SAXPY "Build saxpy" ON)
 option(BUILD_VULKANINFO "Build vulkaninfo" ON)
 option(BUILD_ICD "Build icd" ON)
 option(BUILD_TESTS "Build the tests")
@@ -57,7 +58,7 @@ endif()
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 find_package(VulkanHeaders ${CMAKE_PROJECT_VERSION} QUIET REQUIRED CONFIG)
-if ((APPLE OR BUILD_TESTS) AND NOT ANDROID)
+if ((APPLE OR BUILD_TESTS OR BUILD_SAXPY) AND NOT ANDROID)
     find_package(VulkanLoader QUIET REQUIRED CONFIG)
 endif()
 
@@ -138,6 +139,10 @@ endif()
 
 if(BUILD_CUBE)
     add_subdirectory(cube)
+endif()
+
+if(BUILD_SAXPY)
+    add_subdirectory(saxpy)
 endif()
 
 if(BUILD_VULKANINFO)
