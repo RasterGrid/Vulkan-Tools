@@ -13,27 +13,35 @@ if (COMPILE_SAXPY_SHADERS)
 endif()
 
 add_executable(vksaxpy
-  saxpy.c
-  ${PROJECT_SOURCE_DIR}/saxpy/saxpy.comp
-  saxpy.comp.inc
-)
+    saxpy.c
+    ${PROJECT_SOURCE_DIR}/saxpy/saxpy.comp
+    saxpy.comp.inc)
 
-target_compile_features(vksaxpy
-  PRIVATE
-    c_std_11
-)
+target_compile_features(vksaxpy PRIVATE c_std_11)
 
-set_target_properties(vksaxpy
-  PROPERTIES
-    C_EXTENSIONS OFF
-)
+set_target_properties(vksaxpy PROPERTIES C_EXTENSIONS OFF)
 
 include(CheckLibraryExists)
 CHECK_LIBRARY_EXISTS(m sin "" HAVE_LIB_M)
 
 target_link_libraries(vksaxpy
-  PRIVATE
-    Vulkan::Headers
-    Vulkan::Loader
-    $<$<BOOL:${HAVE_LIB_M}>:m>
-)
+    PRIVATE
+        Vulkan::Headers
+        Vulkan::Loader
+        $<$<BOOL:${HAVE_LIB_M}>:m>)
+
+if (ANDROID)
+    install(TARGETS vksaxpy DESTINATION ${CMAKE_INSTALL_LIBDIR})
+elseif(APPLE)
+    install(
+        TARGETS vksaxpy
+        # Install runtime dependencies like the Vulkan::Loader so the app is self-contained
+        RUNTIME_DEPENDENCIES DESTINATION "saxpy/vksaxpy.app/Contents/Frameworks/"
+        BUNDLE DESTINATION "saxpy"
+    )
+    set_target_properties(vksaxpy PROPERTIES
+        INSTALL_RPATH @executable_path/../Frameworks
+    )
+else()
+    install(TARGETS vksaxpy)
+endif()
